@@ -1,0 +1,107 @@
+Зертханалық жұмыс 8. Proof of Work алгоритмін іске асыру
+
+Мақсаты
+•	Proof of Work (PoW) алгоритмінің жұмыс принципін тәжірибеде көрсету.
+•	Майнинг процесін қарапайым түрде модельдеу.
+•	Hash функциясы арқылы есептеу қиындығын (difficulty) енгізуді үйрену.
+•	2–3 мысал арқылы PoW-тің қалай жұмыс істейтінін көрсету.
+
+Қажетті құралдар
+•	ОЖ: Windows/Linux/MacOS
+•	Бағдарламалау тілі: Python 3.x
+•	Кітапхана: hashlib
+
+1-қадам. Теориялық кіріспе
+Proof of Work (PoW) – бұл блокчейнде консенсусқа жету үшін қолданылатын алгоритм. Оның мәні:
+•	Түйін (miner) жаңа блок құру үшін белгілі бір есептік есепті шешуі керек.
+•	Әдетте бұл есеп – блок деректерін хэштеу және белгілі бір шартты қанағаттандыратын nonce мәнін табу.
+•	Мысалы: хэштің алдыңғы n биті нөл болуы тиіс.
+•	Бұл көп есептеу қуатын қажет етеді, бірақ шешім табылған соң оны тексеру оңай.
+PoW-тің рөлі:
+•	Децентрализация қамтамасыз ету.
+•	Алаяқтық әрекеттерге қарсы тұру.
+•	Қиындық деңгейі жүйенің тұрақтылығын сақтайды.
+
+2-қадам. Proof of Work алгоритмін Python-да іске асыру
+import hashlib
+import time
+
+def proof_of_work(block_data, difficulty):
+    nonce = 0
+    start_time = time.time()
+    while True:
+        text = str(block_data) + str(nonce)
+        hash_result = hashlib.sha256(text.encode()).hexdigest()
+        if hash_result.startswith("0" * difficulty):
+            end_time = time.time()
+            return nonce, hash_result, end_time - start_time
+        nonce += 1
+
+# Тест
+block_data = "Alice -> Bob: 10 BTC"
+nonce, hash_val, duration = proof_of_work(block_data, 4)
+print("Nonce:", nonce)
+print("Hash:", hash_val)
+print("Уақыт:", duration, "секунд")
+🔎 Бұл код difficulty=4 жағдайында 4 нөлмен басталатын хэш табылғанша қайталанады.
+
+3-қадам. Қарапайым Block класы PoW-пен
+class Block:
+    def __init__(self, index, transactions, previous_hash, difficulty=4):
+        self.index = index
+        self.transactions = transactions
+        self.previous_hash = previous_hash
+        self.nonce, self.hash, self.duration = self.mine_block(difficulty)
+
+    def mine_block(self, difficulty):
+        nonce = 0
+        start_time = time.time()
+        while True:
+            block_string = f"{self.index}{self.transactions}{self.previous_hash}{nonce}"
+            hash_val = hashlib.sha256(block_string.encode()).hexdigest()
+            if hash_val.startswith("0" * difficulty):
+                end_time = time.time()
+                return nonce, hash_val, end_time - start_time
+            nonce += 1
+
+# Тест
+b1 = Block(1, "Alice -> Bob: 5", "0", difficulty=4)
+print("Блок хэші:", b1.hash)
+print("Nonce:", b1.nonce)
+print("Іздеу уақыты:", b1.duration, "секунд")
+🔎 Әр блок майнинг арқылы құрылады.
+
+4-қадам. Мысалдар
+Мысал 1. Difficulty=3
+proof_of_work("Test Block", 3)
+➡ Хэш тез табылады.
+Мысал 2. Difficulty=5
+proof_of_work("Test Block", 5)
+➡ Күрделірек есеп, уақыт көбірек кетеді.
+Мысал 3. Бірдей дерек, әртүрлі nonce
+Nonce мәні әртүрлі болғандықтан, әр блоктың хэші өзгеше болады.
+
+5-қадам. Қорытынды
+Бұл зертханалық жұмыста біз Proof of Work алгоритмін тәжірибеде көрсеттік.
+•	PoW – есептеу қуатына сүйенетін консенсус әдісі.
+•	Ол блоктың хэшін белгілі бір шартты қанағаттандырғанша іздеуге негізделген.
+•	Difficulty мәні жоғарылаған сайын есептің қиындығы артады.
+•	Мысалдарда біз nonce іздеуді, уақыт шығынын және хэштің өзгеруін байқадық.
+
+6-бөлім. Студентке тапсырмалар
+1.	Difficulty мәнін 2–6 аралығында өзгертіп, іздеу уақытына талдау жасаңыз.
+2.	Nonce-ті табу алгоритмін өзгертпей, транзакция мәтінін өзгертіп көріңіз.
+3.	Әр difficulty үшін табылған nonce пен hash мәндерін кестеге жазыңыз.
+4.	Әр блоктың mine_block функциясына уақыт есептеуді қосыңыз.
+5.	Proof of Work орнына Proof of Authority имитациясын жасап көріңіз.
+6.	Бірнеше блок жасап, олардың previous_hash арқылы байланысын көрсетіңіз.
+7.	PoW алгоритмін MD5 көмегімен қолданып көріңіз.
+8.	Бірдей транзакция үшін nonce табуды 3 рет қайталаңыз, айырмашылықты талдаңыз.
+9.	Nonce орнына timestamp енгізіп көріңіз, нәтиже қандай болады?
+10.	Difficulty=1 жағдайында нәтижені тез шығарып, уақытты салыстырыңыз.
+11.	Proof of Work-тен кейін табылған хэшті тексеретін функция жазыңыз.
+12.	Әрбір блокты JSON форматында сақтаңыз.
+13.	PoW алгоритмін параллель есептеу әдісімен (multithreading) іске асырыңыз.
+14.	Тапқан блоктарды консольде кесте түрінде көрсетіңіз.
+15.	PoW алгоритмінің артықшылықтары мен кемшіліктерін қысқаша жазыңыз.
+

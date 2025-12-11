@@ -1,0 +1,166 @@
+Зертханалық жұмыс №10.  Ethereum ортада алғашқы смарт-келісімшарт жазу
+
+Мақсаты
+•	Solidity тілінде қарапайым смарт-келісімшарт жазып, компиляциялау және енгізу (deploy) үдерісін меңгеру.
+•	EOA (сыртқы аккаунт), газ, ABI, bytecode, транзакция ұғымдарын тәжірибеде көру.
+•	2–3 жұмыс мысалы арқылы функция шақыру, оқиға (event), модификатор, require/қате өңдеу негіздерін үйрену.
+
+Қажетті құралдар
+•	Браузер (Chrome/Firefox).
+•	Remix IDE (онлайн), MetaMask кеңейтімі.
+•	Тест желі (мыс.: Sepolia). Ескерту: тест ETH алу үшін кез келген faucet пайдалануға болады.
+•	Қосымша (міндетті емес): Node.js (18+), Hardhat (локал симуляция үшін).
+
+1. Теориялық кіріспе (қысқаша)
+•	Смарт-келісімшарт — Ethereum виртуалды машинасында (EVM) орындалатын код (байт-код).
+•	Solidity — EVM үшін ең кең қолданылатын тіл.
+•	ABI — қолданба мен келісімшарт арасындағы интерфейс сипаттамасы.
+•	Газ — EVM есептеу құны; әр транзакция газ жұмсайды.
+•	EOA → транзакция жібереді; Contract account → код сақталады.
+
+2. Орта дайындау (Remix + MetaMask)
+1.	Браузерге MetaMask орнатып, тест желіні таңдаңыз (мыс.: Sepolia).
+2.	Тест ETH алыңыз (faucet арқылы).
+3.	Remix ашыңыз → Workspaces → Default немесе жаңа workspace.
+4.	Сол жақтан contracts қапшығын ашып, SimpleStorage.sol файлын жасаңыз.
+5.	Компилятор нұсқасын 0.8.20 шамасында таңдаңыз (Solidity Compiler панелі).
+
+3. Мысал 1 — SimpleStorage (мәнді сақтау/оқу)
+contracts/SimpleStorage.sol:
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+contract SimpleStorage {
+    uint256 private stored;
+    event Stored(address indexed by, uint256 value);
+    function set(uint256 _value) external {
+        stored = _value;
+        emit Stored(msg.sender, _value);
+    }
+    function get() external view returns (uint256) {
+        return stored;
+    }
+}
+Түсіндірме:
+•	stored — тұрақта сақталатын мән.
+•	set — транзакция (жазады, газ қажет), get — view (оқу, газсыз (off-chain) шақырылады).
+•	event Stored — индекстер арқылы логты іздеуді жеңілдетеді.
+Құрастыру/енгізу:
+•	Solidity Compiler → Compile SimpleStorage.sol.
+•	Deploy & Run → Environment: Injected Provider (MetaMask таңдалған желі).
+•	Аккаунт пен газ шектерін MetaMask ұсынады → Deploy.
+•	Deployed Contracts бөлімінде функцияларды сынаңыз: set(42) → get().
+
+4. Мысал 2 — Counter (модификатор, require, custom error)
+contracts/Counter.sol:
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+contract Counter {
+    uint256 private count;
+    address public owner;
+
+    error NotOwner();                   // custom error (газ үнемдейді)
+
+    event Increment(address indexed by, uint256 newValue);
+    event Decrement(address indexed by, uint256 newValue);
+    modifier onlyOwner() {
+        if (msg.sender != owner) revert NotOwner();
+        _;
+    }
+    constructor(uint256 _initial) {
+        owner = msg.sender;
+        count = _initial;
+    }
+    function current() external view returns (uint256) {
+        return count;
+    }
+    function inc() external onlyOwner {
+        unchecked { count += 1; }      // газ үнемдеу үшін (сандық қауіпсіздік қажет болса, +1 артық емес)
+        emit Increment(msg.sender, count);
+    }
+
+    function dec() external onlyOwner {
+        require(count > 0, "Underflow");
+        unchecked { count -= 1; }
+        emit Decrement(msg.sender, count);
+    }
+}
+Нені тексеру:
+•	Тек owner инкремент/декремент жасай алады. Басқа аккаунтпен шақырғанда қате шығады (NotOwner).
+•	require/revert мінез-құлқын байқаңыз.
+Енгізу:
+•	Compile → Deploy (constructor үшін бастапқы мән беріңіз, мыс.: 10).
+•	Басқа есептік жазбамен inc()/dec() шақырып көріңіз — қате.
+
+5. Мысал 3 — Минималды ERC-20 (OpenZeppelin арқылы)
+Опция A: Remix-те дайын импорт
+contracts/MyToken.sol:
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+
+contract MyToken is ERC20 {
+    constructor(uint256 initialSupply) ERC20("CampusToken", "CAMP") {
+        _mint(msg.sender, initialSupply);
+    }
+}
+Енгізу:
+•	Compile → Deploy (мыс.: 1000000000000000000000 = 1000 CAMP, 18 decimals).
+•	MetaMask-қа Custom Token ретінде келісімшарт адресін қосып, баланс өзгерісін көріңіз.
+Опция B: Импорт мүмкін емес болса — OpenZeppelin-нің ERC-20 қысқа нұсқасын жеке файлға көшіріп пайдаланыңыз (оқытушылық мақсатта).
+
+6. Транзакция мен газды талдау
+•	Remix-тегі Transactions журналынан gas used, status, logs қарап шығыңыз.
+•	set()/inc() сияқты жазушы функцияларда газ жұмсалады; get()/current() — off-chain (free).
+•	Оқиғалар (events) → Logs арқылы индекстелген өрістерді байқаңыз.
+
+7. (қосымша). Hardhat арқылы локал енгізу (міндетті емес)
+1.	Инициализация:
+npm init -y
+npm install --save-dev hardhat
+npx hardhat init
+2.	Тест желі ретінде Hardhat Network (локал) таңдаңыз.
+3.	contracts/ ішіне жоғарыдағы SimpleStorage.sol көшіріңіз.
+4.	scripts/deploy.js:
+const hre = require("hardhat");
+
+async function main() {
+  const SimpleStorage = await hre.ethers.getContractFactory("SimpleStorage");
+  const ss = await SimpleStorage.deploy();
+  await ss.waitForDeployment();
+  console.log("Deployed:", await ss.getAddress());
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
+5.	Іске қосу:
+npx hardhat compile
+npx hardhat node
+npx hardhat run scripts/deploy.js --network localhost
+6.	Ethers.js арқылы функцияларды шақырып, оқиғаларды тыңдап көріңіз.
+
+8. Қорытынды
+•	Алғашқы келісімшартты жазу/енгізу циклі: код → компиляция → deploy → шақыру.
+•	Events, modifiers, require/revert, custom errors — өндірістік келісімшарттардың негізгі үлгілері.
+•	Тест желіде газ/логтар талдауы арқылы on-chain мінез-құлықты түсінесіз.
+•	ERC-20 — интерфейс арқылы әмбебап өзара үйлесімділік береді (wallet, dApp).
+
+Студенттерге жеке тапсырмалар
+1.	SimpleStorage ішіне қосымша owner енгізіп, тек иеге ғана set() жасауға рұқсат беріңіз.
+2.	SimpleStorage-ке reset() қосып, соңғы өзгерткен адрес пен уақытты логтайтын event жазыңыз.
+3.	Counter-ға set(uint) функциясын қосып, тек иеге рұқсат етіңіз; жағымсыз мәндерге тыйым салыңыз.
+4.	Counter-да pause/unpause механизмі бар paused күйін және whenNotPaused модификаторын жасаңыз.
+5.	MyToken үшін mint және burn функцияларын қосыңыз; тек owner шақыра алсын (Ownable пайдаланыңыз немесе өзіңіз жазыңыз).
+6.	Тест желіде екі аккаунт арасында токен жіберіңіз; газ, лог, баланс өзгерісін талдаңыз.
+7.	MyToken-да транзакцияға шағын комиссия (мыс., 1%) енгізіп, оны комиссия әмиянына жинаңыз.
+8.	SimpleStorage үшін қайтарылатын қате хабарламасын custom error-ға ауыстырыңыз; газ айырмасын салыстырыңыз.
+9.	Counter оқиғаларын (events) пайдаланып, соңғы N өзгерісті off-chain скриптпен шығарыңыз (ethers.js).
+10.	Reentrancy қаупін түсіндіретін шағын мысал келтіріп, қорғау үшін checks-effects-interactions ретін қолданыңыз.
+11.	Конструкторда жіберілмегенде revert болатын шарт енгізіңіз (мысалы, бастапқы мән > 0).
+12.	ABI-ді Remix-тен шығарып, JSON ретінде сақтаңыз; ethers.js арқылы get() шақырып көріңіз.
+13.	ERC-20-ды MetaMask-қа custom token ретінде қосып, 3 түрлі аккаунттың баланстарын салыстырыңыз.
+14.	Hardhat-тың локал желісінде SimpleStorage енгізіп, бірлік-тест (Mocha/Chai) жазыңыз: set → get үйлесімін тексеру.
+15.	Қауіпсіздік чек-тізімі жасаңыз: onlyOwner, require, revert, events, pause, openzeppelin қолдану, нұсқа бекіту (pragma) және аудитке дайындық.
+

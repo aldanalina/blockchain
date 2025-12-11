@@ -1,0 +1,114 @@
+Зертханалық жұмыс 6. Транзакциялар құрылымын зерттеу
+
+Мақсаты
+•	Транзакция ұғымы мен оның блокчейндегі рөлін түсіну.
+•	Транзакцияның негізгі құрылымын тәжірибеде қарастыру.
+•	Жергілікті блокчейн моделінде транзакция енгізу, көру және талдау.
+•	Практикада 2–3 мысал арқылы транзакцияның қалай қалыптасатынын көрсету.
+
+Қажетті құралдар
+•	ОЖ: Windows/Linux/MacOS
+•	Бағдарламалау тілі: Python 3.x
+•	Қосымша: Flask, Requests кітапханалары
+•	Орнату:
+•	pip install flask requests
+
+1-қадам. Теориялық кіріспе
+Транзакция – бұл блокчейннің негізгі құрылыс бөлігі. Ол бір қолданушыдан екіншісіне мәннің (құндылықтың) берілуін сипаттайды. Мысалы, Bitcoin-де әр транзакция:
+•	Кірістерден (inputs) – қаражат қайдан алынғанын көрсетеді.
+•	Шығыстардан (outputs) – қаражат қайда жіберілгенін сипаттайды.
+•	Қолтаңбадан (signature) – транзакцияны жіберушінің заңдылығын дәлелдейді.
+Классикалық құрылымда транзакция келесі өрістерден тұрады:
+•	TxID (Transaction ID) – транзакцияның бірегей идентификаторы.
+•	Sender (жіберуші) – кімнен.
+•	Recipient (алушы) – кімге.
+•	Amount (сомасы) – қандай көлемде.
+•	Timestamp (уақыты) – транзакция жасалған уақыт.
+
+2-қадам. Транзакция құрылымын модельдеу (Python)
+import hashlib
+import json
+import time
+
+class Transaction:
+    def __init__(self, sender, recipient, amount):
+        self.sender = sender
+        self.recipient = recipient
+        self.amount = amount
+        self.timestamp = time.time()
+        self.txid = self.generate_txid()
+
+    def generate_txid(self):
+        tx_string = f"{self.sender}{self.recipient}{self.amount}{self.timestamp}"
+        return hashlib.sha256(tx_string.encode()).hexdigest()
+
+    def to_dict(self):
+        return {
+            'txid': self.txid,
+            'sender': self.sender,
+            'recipient': self.recipient,
+            'amount': self.amount,
+            'timestamp': self.timestamp
+        }
+
+# Тест
+t1 = Transaction("Alice", "Bob", 10)
+print(json.dumps(t1.to_dict(), indent=4))
+🔎 Бұл код транзакция құрылымын анықтап, TxID автоматты түрде хэштеу арқылы жасайды.
+
+3-қадам. Blockchain-ге транзакция енгізу (Flask API)
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+transactions = []
+
+@app.route('/transactions/new', methods=['POST'])
+def new_transaction():
+    values = request.get_json()
+    tx = Transaction(values['sender'], values['recipient'], values['amount'])
+    transactions.append(tx.to_dict())
+    return jsonify({'message': 'Transaction created', 'tx': tx.to_dict()}), 201
+
+@app.route('/transactions', methods=['GET'])
+def get_transactions():
+    return jsonify(transactions), 200
+
+if __name__ == '__main__':
+    app.run(port=5000)
+🔎 Енді жаңа транзакция енгізіп, тізімін көруге болады.
+
+4-қадам. Мысалдар
+Мысал 1. Жаңа транзакция жасау
+curl -X POST -H "Content-Type: application/json" \
+-d '{"sender":"Alice","recipient":"Bob","amount":15}' \
+http://127.0.0.1:5000/transactions/new
+➡ Жауап: жаңа транзакция TxID-мен қайтарылады.
+
+Мысал 2. Транзакциялар тізімін қарау
+curl http://127.0.0.1:5000/transactions
+➡ Барлық транзакциялар JSON форматында көрінеді.
+
+Мысал 3. TxID-ді тексеру
+TxID әрбір транзакцияда бірегей болады. Егер бірдей мәліметті қайта енгізсеңіз де, уақыт (timestamp) әртүрлі болғандықтан, TxID өзгереді. Бұл блокчейннің қайталанбайтындығын (immutability) қамтамасыз етеді.
+
+5-қадам. Қорытынды
+Бұл зертханалық жұмыста біз транзакцияның негізгі құрылымын зерттедік. Python-да қарапайым Transaction класын жазып, Flask арқылы API құрдық. Практикада транзакциялар енгізіліп, олардың бірегей идентификаторлары жасалды. Мысалдардан көргеніміздей, TxID әрқашан қайталанбайды және транзакция құрылымында жіберуші, алушы, сома, уақыт өрістері міндетті түрде бар.
+
+Тапсырмалар
+1.	Transaction класына «message» өрісін қосыңыз (қосымша мәтін енгізу үшін).
+2.	TxID жасау үшін SHA-512 қолданыңыз.
+3.	Бір транзакцияны JSON файлына сақтап, қайта оқып көріңіз.
+4.	Бірнеше транзакция енгізіп, олардың TxID-лерін салыстырыңыз.
+5.	Sender немесе Recipient бос болған жағдайда транзакция қабылданбасын.
+6.	Timestamp-ты «адам оқитындай» форматта шығарыңыз.
+7.	Transaction класына «signature» өрісін қосып, оны хэш ретінде генерациялаңыз.
+8.	Бір транзакцияны қайталап енгізіп, TxID өзгерісін талдаңыз.
+9.	Барлық транзакцияны CSV файлға экспорттайтын функция жазыңыз.
+10.	Транзакция тізімін көлеміне қарай сұрыптаңыз.
+11.	Бір транзакцияны TxID бойынша іздейтін API жасаңыз.
+12.	Бірнеше транзакцияны блокқа жинақтайтын функция қосыңыз.
+13.	Бір қолданушыдан бірнеше транзакция жасалып, олардың барлығы базаға дұрыс жазылуын тексеріңіз.
+14.	Әрбір транзакцияға комиссия (fee) қосыңыз.
+15.	Транзакция сәтсіз болған жағдайда барлық өзгерістің кері қайтатындығын (atomicity / rollback) тексеріңіз
+
+

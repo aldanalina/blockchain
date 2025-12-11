@@ -1,0 +1,113 @@
+Зертханалық жұмыс №9.Proof of Stake (PoS) симуляциясы
+
+Мақсаты
+•	Proof of Stake (PoS) алгоритмінің жұмыс принципін тәжірибеде көрсету.
+•	Түйіндердің (nodes) стейк көлеміне қарай блок жасау ықтималдығын модельдеу.
+•	Әділдік пен тиімділікті бағалау үшін бірнеше мысал келтіру.
+
+Қажетті құралдар
+•	ОЖ: Windows/Linux/MacOS
+•	Бағдарламалау тілі: Python 3.x
+•	Кітапхана: random (Python стандартты кітапханасында бар)
+
+1. Теориялық кіріспе
+Proof of Stake (PoS) – блокчейн консенсус алгоритмі, мұнда жаңа блокты құру құқығы түйіннің қанша монетаға иелік еткеніне (stake) байланысты беріледі.
+Негізгі қағидалар:
+•	Әрбір түйін өзінің монеталарын стейкингке қояды.
+•	Жаңа блок құру мүмкіндігі пропорционалды түрде үлестіріледі.
+•	Неғұрлым stake көп болса, блок құру ықтималдығы соғұрлым жоғары.
+PoS артықшылықтары:
+•	Proof of Work-тен әлдеқайда аз энергия тұтынады.
+•	Жүйе қауіпсіздігі stake иелерінің мүддесіне тәуелді.
+•	Желінің децентрализациясын сақтайды.
+
+2. Proof of Stake симуляциясы (Python)
+import random
+
+# Түйіндер және олардың stake көлемі
+validators = {
+    "Alice": 50,
+    "Bob": 30,
+    "Carol": 20
+}
+
+def select_validator(validators):
+    total_stake = sum(validators.values())
+    pick = random.uniform(0, total_stake)
+    current = 0
+    for validator, stake in validators.items():
+        current += stake
+        if current >= pick:
+            return validator
+
+# Тестілеу
+winners = {"Alice":0, "Bob":0, "Carol":0}
+for i in range(1000):
+    winner = select_validator(validators)
+    winners[winner] += 1
+
+print("Нәтижелер:", winners)
+
+3. Block класы Proof of Stake-пен
+import hashlib, time, json
+
+class Block:
+    def __init__(self, index, transactions, previous_hash, validator):
+        self.index = index
+        self.timestamp = time.time()
+        self.transactions = transactions
+        self.previous_hash = previous_hash
+        self.validator = validator
+        self.hash = self.calculate_hash()
+
+    def calculate_hash(self):
+        block_string = json.dumps({
+            'index': self.index,
+            'timestamp': self.timestamp,
+            'transactions': self.transactions,
+            'previous_hash': self.previous_hash,
+            'validator': self.validator
+        }, sort_keys=True).encode()
+        return hashlib.sha256(block_string).hexdigest()
+
+# Тест
+chosen_validator = select_validator(validators)
+b1 = Block(1, ["Alice -> Bob: 10"], "0", chosen_validator)
+print("1-блокты жасаған валидатор:", b1.validator)
+print("Hash:", b1.hash)
+
+4-қадам. Мысалдар
+Мысал 1. Stake тең болған жағдай
+validators = {"Alice": 10, "Bob": 10, "Carol": 10}
+➡ Барлық валидаторлардың жеңу ықтималдығы шамамен тең болады.
+
+Мысал 2. Бір валидатордың stake көбірек болуы
+validators = {"Alice": 90, "Bob": 5, "Carol": 5}
+➡ Alice көп жағдайда блок құрушы болып таңдалады.
+
+Мысал 3. Ұзақ симуляция
+10000 блоктық симуляция жасап, әр валидатордың үлесін график түрінде көрсетуге болады. Бұл stake көлемі мен ықтималдықтың пропорциясын дәлелдейді.
+
+5. Қорытынды
+Бұл зертханалық жұмыста біз Proof of Stake принципін қарапайым модель арқылы іске асырдық.
+•	Түйіндердің stake көлемі неғұрлым жоғары болса, соғұрлым жиі таңдалады.
+•	PoS жүйесі әділдікке негізделген: stake – бұл жауапкершіліктің кепілі.
+•	PoS – PoW-тен әлдеқайда энергия үнемдейді.
+
+Студенттерге жеке тапсырмалар
+1.	Stake көлемін өзгертіп, бірнеше рет симуляция жүргізіңіз.
+2.	1000 блоктан тұратын тізбек құрыңыз, әр блоктың валидаторын тіркеп отырыңыз.
+3.	Валидатор таңдауды визуализациялап (графикпен) көрсетіңіз.
+4.	Stake көлемін 0-ге тең валидатор енгізіп, нәтижені тексеріңіз.
+5.	Жаңа валидаторды динамикалық түрде қосатын код жазыңыз.
+6.	Әр блоктың уақытын сақтап, блок тізбегін JSON файлына экспорттаңыз.
+7.	Валидатор таңдау процесін кездейсоқтықсыз (мысалы, айналмалы әдіспен) жүзеге асырып көріңіз.
+8.	Stake үлесіне пропорционалды ықтималдықты есептеп, тәжірибелік нәтижемен салыстырыңыз.
+9.	Блок құрылымына комиссия (transaction fee) енгізіңіз.
+10.	5 валидатор қатысатын симуляция жасаңыз.
+11.	Валидатор таңдау үшін random орнына криптографиялық хэш қолданып көріңіз.
+12.	Әр блокқа таңдалған валидатордың «қолтаңбасын» енгізіңіз.
+13.	PoS жүйесін PoW-пен салыстырып, айырмашылықтарын кестеге жазыңыз.
+14.	Stake динамикалық өзгеретін модель жасаңыз (әр жеңістен кейін stake артады).
+15.	PoS алгоритмінің артықшылықтары мен кемшіліктерін қысқаша баяндаңыз.
+

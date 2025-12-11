@@ -1,0 +1,11 @@
+{
+  "txid": "340fdbb4a96a90b0a5592180847c23e27ce7d66028fd24b0ad1405843d85002d",
+  "sender": "Alice",
+  "recipient": "Bob",
+  "amount": 10,
+  "fee": 0.1,
+  "message": "Төлем #1",
+  "timestamp": 1765184364.575816,
+  "timestamp_readable": "2025-12-08 13:59:24",
+  "signature": "9fa5b8673d43a30acd2f2012195516f5659c4792da56718ccb560db516025afd"
+}

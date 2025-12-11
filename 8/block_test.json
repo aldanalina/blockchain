@@ -1,0 +1,13 @@
+{
+  "index": 1,
+  "timestamp": 1765184507.2288132,
+  "timestamp_readable": "2025-12-08 14:01:47",
+  "transactions": [
+    "Alice -> Bob: 5"
+  ],
+  "previous_hash": "0",
+  "nonce": 250200,
+  "hash": "00004010ceb835a66e9f5c142d6eef17da61697998ad09bd7307bd2e31334a58",
+  "difficulty": 4,
+  "mining_duration": 0.21217989921569824
+}

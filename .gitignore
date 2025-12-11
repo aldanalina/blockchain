@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+*.md
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Документы Word
+*.docx
+*.doc
+
+# Логи
+*.log
+
+# JSON тестовые файлы (если не нужны)
+# transaction_test.json
+# pos_blockchain.json
+# block_test.json
+
+# CSV экспорты (если не нужны)
+# transactions.csv
+
+# Но оставляем .txt файлы
+!*.txt
