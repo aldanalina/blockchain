@@ -5,7 +5,7 @@ import uuid
 from urllib.parse import urlparse
 
 import requests
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 
 
 def sha256_hex(value: str) -> str:
@@ -138,6 +138,19 @@ class Blockchain:
 app = Flask(__name__)
 node_identifier = str(uuid.uuid4()).replace("-", "")
 blockchain = Blockchain(difficulty=4)
+
+# ---------------- UI -----------------
+
+
+@app.route("/ui")
+def ui():
+    """Қарапайым веб-интерфейс (HTML + JS)"""
+    return send_from_directory(".", "ui.html")
+
+
+@app.route("/ui.js")
+def ui_js():
+    return send_from_directory(".", "ui.js")
 
 
 @app.route("/", methods=["GET"])

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <title>Мини-блокчейн UI</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    h1 { margin-bottom: 0.2em; }
+    .card { border: 1px solid #ccc; border-radius: 8px; padding: 12px; margin: 12px 0; }
+    label { display: block; margin: 6px 0 2px; }
+    input, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+    button { margin-top: 8px; padding: 8px 12px; }
+    pre { background: #f7f7f7; padding: 10px; border-radius: 6px; overflow: auto; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .col { flex: 1 1 320px; }
+  </style>
+</head>
+<body>
+  <h1>Мини-блокчейн REST API (PoW)</h1>
+  <p>Эндпоинт: <code id="base-url">/</code></p>
+
+  <div class="card">
+    <h3>База URL</h3>
+    <label>API base (мысалы, http://127.0.0.1:5000)</label>
+    <input id="base" value="" placeholder="Пусто = осы сервер">
+    <button onclick="setBase()">Орнату</button>
+  </div>
+
+  <div class="row">
+    <div class="col card">
+      <h3>Жаңа транзакция</h3>
+      <label>Sender</label><input id="tx-sender" placeholder="alice">
+      <label>Recipient</label><input id="tx-recipient" placeholder="bob">
+      <label>Amount</label><input id="tx-amount" type="number" value="5">
+      <button onclick="createTx()">Жіберу</button>
+    </div>
+
+    <div class="col card">
+      <h3>Майнинг (PoW)</h3>
+      <p>Difficulty = 4, награда = 1</p>
+      <button onclick="mine()">Mine /mine</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col card">
+      <h3>Тізбек /chain</h3>
+      <button onclick="getChain()">Chain</button>
+    </div>
+    <div class="col card">
+      <h3>Мемпул /pending</h3>
+      <button onclick="getPending()">Pending</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col card">
+      <h3>Түйіндер қосу /nodes/register</h3>
+      <label>Nodes (JSON array)</label>
+      <textarea id="nodes-json" rows="3">["http://127.0.0.1:5001"]</textarea>
+      <button onclick="registerNodes()">Register</button>
+    </div>
+    <div class="col card">
+      <h3>Консенсус /nodes/resolve</h3>
+      <button onclick="resolve()">Resolve</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Нәтиже</h3>
+    <pre id="out">{}</pre>
+  </div>
+
+  <script src="/ui.js"></script>
+</body>
+</html>
+
